@@ -1,0 +1,210 @@
+<div id="page-dashboard">
+
+  <div class="dashboard-shell">
+
+    <!-- ===================== -->
+    <!-- TABS -->
+    <!-- ===================== -->
+    <div class="tabs-bar">
+      <button class="tab-pill active" onclick="switchDashboardTab('patients', this)">
+        Tableau des patientes
+      </button>
+      <button class="tab-pill" onclick="switchDashboardTab('doctor', this)">
+        Dashboard médecin
+      </button>
+      <button class="tab-pill" onclick="switchDashboardTab('general', this)">
+        Dashboard général
+      </button>
+    </div>
+
+    <!-- ===================== -->
+    <!-- TAB 1 : PATIENTS -->
+    <!-- ===================== -->
+    <div id="dashboard-pane-patients" class="dashboard-pane active">
+
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-card-icon stat-card-icon--teal"></div>
+          <div class="stat-card-value" id="stat-total-patients">24</div>
+          <div class="stat-card-label">Total patientes</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-icon stat-card-icon--gold"></div>
+          <div class="stat-card-value" id="stat-total-analyses">18</div>
+          <div class="stat-card-label">Analyses réalisées</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-icon stat-card-icon--burgundy"></div>
+          <div class="stat-card-value" id="stat-high-risk">6</div>
+          <div class="stat-card-label">Risque élevé</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card-icon stat-card-icon--blush"></div>
+          <div class="stat-card-value" id="stat-model-precision">90%</div>
+          <div class="stat-card-label">Précision du modèle</div>
+        </div>
+
+      </div>
+
+      <div class="section-card" style="margin-top:1.5rem;">
+        <div class="section-header">
+          <h2 class="section-title">Tableau des patientes</h2>
+
+          <div class="section-header-actions">
+            <div class="search-bar">
+              <input
+                type="text"
+                placeholder="Rechercher une patiente..."
+                oninput="filterPatients(this.value)"
+              />
+            </div>
+          </div>
+
+        </div>
+
+        <table id="patients-table">
+          <thead>
+            <tr>
+              <th>Patiente</th>
+              <th>Âge</th>
+              <th>Dernière analyse</th>
+              <th>Score SOPK</th>
+              <th>Risque</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="patients-tbody"></tbody>
+        </table>
+
+      </div>
+    </div>
+
+    <!-- ===================== -->
+    <!-- TAB 2 : DOCTOR -->
+    <!-- ===================== -->
+    <div id="dashboard-pane-doctor" class="dashboard-pane">
+
+      <div class="doctor-analytics-grid">
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">Statistiques personnelles</h2>
+          </div>
+          <div class="section-card-body">
+            <div class="mini-kpi-grid" id="doctor-kpi-grid"></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">Activité mensuelle</h2>
+          </div>
+          <div class="section-card-body">
+            <canvas id="chart-doctor-activity"></canvas>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">Mix des cas</h2>
+          </div>
+          <div class="section-card-body">
+            <canvas id="chart-case-mix"></canvas>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2 class="section-title">Patientes récentes</h2>
+          </div>
+          <div class="section-card-body">
+            <div id="doctor-recent-patients" class="mini-list"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== -->
+    <!-- TAB 3 : GENERAL -->
+    <!-- ===================== -->
+    <div id="dashboard-pane-general" class="dashboard-pane">
+
+      <div class="kpi-grid" id="dashboard-kpi-grid"></div>
+
+      <div class="analytics-grid">
+
+        <div class="analytics-card analytics-card--wide">
+          <div class="analytics-card-header">
+            <h3>Evolution des consultations</h3>
+            <span class="chip">Mensuel</span>
+          </div>
+          <canvas id="chart-consultations"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Taux SOPK / faible risque</h3>
+            <span class="chip">Cohorte</span>
+          </div>
+          <canvas id="chart-pcos-split"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Répartition des âges</h3>
+            <span class="chip">Âge</span>
+          </div>
+          <canvas id="chart-age-distribution"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Répartition IMC</h3>
+            <span class="chip">Métabolique</span>
+          </div>
+          <canvas id="chart-bmi-distribution"></canvas>
+        </div>
+
+        <div class="analytics-card analytics-card--wide">
+          <div class="analytics-card-header">
+            <h3>Niveaux hormonaux moyens</h3>
+            <span class="chip">Hormones</span>
+          </div>
+          <canvas id="chart-hormones"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Fertilité</h3>
+            <span class="chip">Contexte</span>
+          </div>
+          <canvas id="chart-fertility"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Répartition géographique</h3>
+            <span class="chip">Région</span>
+          </div>
+          <canvas id="chart-region"></canvas>
+        </div>
+
+        <div class="analytics-card">
+          <div class="analytics-card-header">
+            <h3>Recommandations fréquentes</h3>
+            <span class="chip">Thérapeutique</span>
+          </div>
+          <div id="recommendation-stat-list" class="mini-list"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

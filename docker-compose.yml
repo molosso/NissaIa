@@ -1,0 +1,109 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: pcos-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-rootpass}
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  auth-service:
+    build: ./auth-service
+    container_name: pcos-auth-service
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:rootpass@mongo:27017/}
+      MONGO_AUTH_DB: ${MONGO_AUTH_DB:-auth_db}
+      DJANGO_SECRET_KEY: ${AUTH_SECRET_KEY:-change-me}
+      JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-change-me-too}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:8080
+      AUTH_SEED_ENABLED: "true"
+      AUTH_SEED_USERNAME: melissa
+      AUTH_SEED_EMAIL: melissa@gyncyclecare.local
+      AUTH_SEED_PASSWORD: "2004"
+    depends_on:
+      - mongo
+    command: python manage.py runserver 0.0.0.0:8000
+    ports:
+      - "8001:8000"
+
+  data-service:
+    build: ./data-service
+    container_name: pcos-data-service
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:rootpass@mongo:27017/}
+      MONGO_DATA_DB: ${MONGO_DATA_DB:-clinical_db}
+      DJANGO_SECRET_KEY: ${AUTH_SECRET_KEY:-change-me}
+    depends_on:
+      - mongo
+    ports:
+      - "8002:8000"
+
+  prediction-service:
+    build: ./prediction-service
+    container_name: pcos-prediction-service
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:rootpass@mongo:27017/}
+      MONGO_PREDICTION_DB: ${MONGO_PREDICTION_DB:-prediction_db}
+    volumes:
+      - ./prediction-service/models:/app/models
+    depends_on:
+      - mongo
+    ports:
+      - "8003:8000"
+
+  xai-service:
+    build: ./xai-service
+    container_name: pcos-xai-service
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:rootpass@mongo:27017/}
+      MONGO_XAI_DB: ${MONGO_XAI_DB:-xai_db}
+    volumes:
+      - ./xai-service/models:/app/models
+    depends_on:
+      - mongo
+    ports:
+      - "8004:8000"
+
+  recommendation-service:
+    build: ./recommendation-service
+    container_name: pcos-recommendation-service
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:rootpass@mongo:27017/}
+      MONGO_RECOMMENDATION_DB: ${MONGO_RECOMMENDATION_DB:-recommendation_db}
+    depends_on:
+      - mongo
+    ports:
+      - "8005:8000"
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: pcos-api-gateway
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8000
+      DATA_SERVICE_URL: http://data-service:8000
+      PREDICTION_SERVICE_URL: http://prediction-service:8000
+      XAI_SERVICE_URL: http://xai-service:8000
+      RECOMMENDATION_SERVICE_URL: http://recommendation-service:8000
+      ALLOWED_ORIGINS: http://localhost:3000,http://localhost:8080
+    depends_on:
+      - auth-service
+      - data-service
+      - prediction-service
+      - xai-service
+      - recommendation-service
+    ports:
+      - "8080:8000"
+
+  frontend-service:
+    build: ./frontend-service
+    container_name: pcos-frontend-service
+    depends_on:
+      - api-gateway
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo_data:

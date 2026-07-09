@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NissaIA - Analyse SOPK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="page-auth" class="page active">
+    <div class="auth-layout">
+      <section class="auth-visual">
+        <div class="auth-logo">
+          <div class="logo-mark"><img src="logogyn.png" alt="Logo NissaIA"></div>
+          <div class="logo-text">Nissa<span>IA</span></div>
+        </div>
+        <div class="auth-tagline">
+          <h1>Analyse <em>SOPK</em> simplifiee</h1>
+          <p>Une plateforme d’aide au diagnostic médical basée sur l’IA pour l’interprétation des bilans et la génération de recommandations cliniques.</p>
+        </div>
+        <div class="auth-stats">
+          <div class="stat-item"><div class="stat-num">AI</div><div class="stat-label">Analyse prédictive</div></div>
+          <div class="stat-item"><div class="stat-num">92%</div><div class="stat-label">Fiabilité</div></div>
+        </div>
+      </section>
+
+      <section class="auth-form-side">
+        <div class="auth-card fade-in">
+          <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchAuthTab('login', this)">Connexion</button>
+            <button class="auth-tab" onclick="switchAuthTab('register', this)">Inscription</button>
+          </div>
+          <div id="tab-login">
+            <h2 class="auth-title">Portail médical,<br>Nissa<span>IA</span></h2>
+            <p class="auth-subtitle">Accedez a votre espace professionnel</p>
+            <div class="form-group">
+              <label class="form-label">Identifiant</label>
+              <input class="form-input" type="text" id="login-email" value="melissa" autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mot de passe</label>
+              <input class="form-input" type="password" id="login-pwd" value="2004" autocomplete="current-password">
+            </div>
+            <button class="btn btn-primary" onclick="doLogin()">Se connecter</button>
+          </div>
+          <div id="tab-register" style="display:none;">
+            <h2 class="auth-title">Creer votre<br>compte medecin.</h2>
+            <p class="auth-subtitle">Espace reserve aux professionnels de sante</p>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Prenom</label><input class="form-input" type="text" id="register-first-name"></div>
+              <div class="form-group"><label class="form-label">Nom</label><input class="form-input" type="text" id="register-last-name"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Specialite</label><input class="form-input" type="text" id="register-specialty" placeholder="Gynecologie - Endocrinologie"></div>
+            <div class="form-group"><label class="form-label">N RPPS</label><input class="form-input" type="text" id="register-rpps"></div>
+            <div class="form-group"><label class="form-label">Email professionnel</label><input class="form-input" type="email" id="register-email"></div>
+            <div class="form-group"><label class="form-label">Mot de passe</label><input class="form-input" type="password" id="register-password"></div>
+            <button class="btn btn-primary" onclick="doRegister()">Creer mon compte</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="page-dashboard" class="page">
+    <nav class="nav">
+      <div class="nav-logo" onclick="navigate('dashboard')">
+        <div class="logo-mark logo-mark--nav"><img src="logogyn.png" alt="Logo NissaIA"></div>
+        <div class="nav-logo-text">Nissa<span>IA</span></div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-teal btn-sm" onclick="navigate('new-patient')">+ Nouvelle patiente</button>
+        <div class="doctor-badge doctor-badge--clickable" onclick="openDoctorProfile()">
+          <div class="doctor-avatar">DR</div><span class="doctor-name">Docteur</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="doLogout()">Deconnexion</button>
+      </div>
+    </nav>
+    <main class="main-content fade-in">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Tableau de bord</h1>
+          <p class="page-subtitle" id="dashboard-subtitle">Plateforme SOPK / fertilite / endocrinologie feminine</p>
+        </div>
+      </header>
+
+      <section class="dashboard-shell">
+        <div class="dashboard-hero">
+          <div>
+            <div class="eyebrow">Nissa<span>IA</span> clinical workspace</div>
+            <h2 class="dashboard-hero-title">Suivi des patientes, analyse SOPK et aide a la decision clinique</h2>
+            <p class="page-subtitle">Les analyses utilisent uniquement les variables validees par le medecin.</p>
+          </div>
+          <div class="dashboard-hero-badge">
+            <span class="chip chip--teal">Prediction IA</span>
+            <span class="chip chip--rose">XAI SHAP</span>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button class="tab-pill active" onclick="switchDashboardTab('patients', this)">Patientes</button>
+          <button class="tab-pill" onclick="switchDashboardTab('general', this)">Dashboard general</button>
+          <button class="tab-pill" onclick="switchDashboardTab('doctor', this)">Statistiques medecin</button>
+        </div>
+
+        <section id="dashboard-pane-patients" class="dashboard-pane active">
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-card-value" id="stat-total-patients">0</div><div class="stat-card-label">Total patientes</div></div>
+            <div class="stat-card"><div class="stat-card-value" id="stat-total-analyses">0</div><div class="stat-card-label">Analyses realisees</div></div>
+            <div class="stat-card"><div class="stat-card-value" id="stat-high-risk">0</div><div class="stat-card-label">Haut risque</div></div>
+            <div class="stat-card"><div class="stat-card-value" id="stat-model-precision">PKL</div><div class="stat-card-label">Modele charge</div></div>
+          </div>
+          <div class="section-card">
+            <div class="section-header">
+              <h2 class="section-title">Tableau des patientes</h2>
+              <div class="search-bar"><input type="text" placeholder="Rechercher..." oninput="filterPatients(this.value)"></div>
+            </div>
+            <div class="section-card-body section-card-body--table">
+              <table id="patients-table">
+                <thead><tr><th>Patiente</th><th>Age</th><th>Derniere analyse</th><th>Score</th><th>Risque</th><th>Actions</th></tr></thead>
+                <tbody id="patients-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard-pane-general" class="dashboard-pane">
+          <div class="kpi-grid" id="dashboard-kpi-grid"></div>
+          <div class="analytics-grid">
+            <div class="analytics-card analytics-card--wide"><div class="analytics-card-header"><h3>Evolution des consultations</h3><span class="chip">Mensuel</span></div><canvas id="chart-consultations"></canvas></div>
+            <div class="analytics-card"><div class="analytics-card-header"><h3>SOPK / non SOPK</h3><span class="chip">Risque</span></div><canvas id="chart-pcos-split"></canvas></div>
+            <div class="analytics-card"><div class="analytics-card-header"><h3>Repartition age</h3><span class="chip">Age</span></div><canvas id="chart-age-distribution"></canvas></div>
+            <div class="analytics-card"><div class="analytics-card-header"><h3>Biomarqueurs moyens</h3><span class="chip">Clinique</span></div><canvas id="chart-hormones"></canvas></div>
+            <div class="analytics-card"><div class="analytics-card-header"><h3>Recommandations</h3><span class="chip">Plan</span></div><div id="recommendation-stat-list" class="mini-list"></div></div>
+          </div>
+        </section>
+
+        <section id="dashboard-pane-doctor" class="dashboard-pane">
+          <div class="doctor-analytics-grid">
+            <div class="section-card"><div class="section-header"><h2 class="section-title">Statistiques personnelles</h2></div><div class="section-card-body"><div class="mini-kpi-grid" id="doctor-kpi-grid"></div></div></div>
+            <div class="section-card"><div class="section-header"><h2 class="section-title">Activite mensuelle</h2></div><div class="section-card-body"><canvas id="chart-doctor-activity"></canvas></div></div>
+            <div class="section-card"><div class="section-header"><h2 class="section-title">Mix des cas</h2></div><div class="section-card-body"><canvas id="chart-case-mix"></canvas></div></div>
+            <div class="section-card"><div class="section-header"><h2 class="section-title">Patientes recentes</h2></div><div class="section-card-body"><div id="doctor-recent-patients" class="mini-list"></div></div></div>
+            <div class="section-card section-card--span"><div class="section-header"><h2 class="section-title">Historique personnel</h2></div><div class="section-card-body"><div id="doctor-recent-history" class="history-card-list history-card-list--compact"></div></div></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="page-new-patient" class="page">
+    <nav class="nav simple-nav"></nav>
+    <main class="main-content fade-in">
+      <a class="back-link" onclick="navigate('dashboard')">Retour au tableau de bord</a>
+      <header class="page-header"><div><h1 class="page-title">Nouveau dossier patient</h1><p class="page-subtitle">Informations administratives et contexte gynecologique</p></div></header>
+      <form onsubmit="createPatient(event)">
+        <section class="form-section">
+          <div class="form-section-title">Informations generales</div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Prenom *</label><input class="form-input" id="np-prenom" required></div>
+            <div class="form-group"><label class="form-label">Nom *</label><input class="form-input" id="np-nom" required></div>
+            <div class="form-group"><label class="form-label">Date de naissance *</label><input class="form-input" type="date" id="np-dob" required></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Groupe sanguin</label><select class="form-select" id="np-blood"><option value="">Selectionner</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="form-group"><label class="form-label">Statut marital</label><select class="form-select" id="np-marital-status"><option value="">Selectionner</option><option>Celibataire</option><option>Mariee</option><option>Divorcee</option></select></div>
+            <div class="form-group"><label class="form-label">Profession</label><input class="form-input" id="np-profession"></div>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Wilaya / region</label><input class="form-input" id="np-region"></div>
+            <div class="form-group"><label class="form-label">Ville</label><input class="form-input" id="np-city"></div>
+            <div class="form-group"><label class="form-label">Nombre d'enfants</label><input class="form-input" type="number" min="0" id="np-children-count"></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <div class="form-section-title">Contexte fertilite</div>
+          <div class="form-grid-3">
+            <div class="form-group"><label class="form-label">Desir de grossesse</label><select class="form-select" id="np-wants-pregnancy"><option value="">Selectionner</option><option>Oui</option><option>Non</option></select></div>
+            <div class="form-group"><label class="form-label">Antecedents infertilite</label><select class="form-select" id="np-infertility-history"><option value="">Selectionner</option><option>Oui</option><option>Non</option></select></div>
+            <div class="form-group"><label class="form-label">Cycles irreguliers</label><select class="form-select" id="np-irregular-cycles"><option value="">Selectionner</option><option>Oui</option><option>Non</option></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group"><label class="form-label">Antecedents</label><textarea class="form-textarea" id="np-antecedents"></textarea></div>
+            <div class="form-group"><label class="form-label">Motif de consultation</label><textarea class="form-textarea" id="np-motif"></textarea></div>
+          </div>
+        </section>
+        <div class="form-actions"><button type="button" class="btn btn-outline" onclick="navigate('dashboard')">Annuler</button><button class="btn btn-teal" type="submit">Creer le dossier</button></div>
+      </form>
+    </main>
+  </div>
+
+  <div id="page-patient" class="page">
+    <nav class="nav simple-nav"></nav>
+    <main class="main-content fade-in">
+      <a class="back-link" onclick="navigate('dashboard')">Retour au tableau de bord</a>
+      <section class="patient-hero">
+        <div class="patient-hero-left"><div class="patient-avatar-lg" id="ph-avatar">PT</div><div><div class="patient-hero-name" id="ph-name">Patiente</div><div class="patient-meta"><div class="patient-meta-item" id="ph-age">Age</div><div class="patient-meta-item" id="ph-id">Dossier</div></div></div></div>
+        <div class="patient-hero-actions"><div id="ph-risk-badge" class="risk-badge risk-pending">Aucune analyse</div><button class="btn btn-teal" onclick="navigate('import')">Analyser la patiente</button></div>
+      </section>
+      <div class="content-grid">
+        <section class="sub-section"><div class="sub-section-header"><div class="sub-section-title">Profil patient</div></div><div class="sub-section-body patient-summary-grid" id="patient-info-body"></div></section>
+        <section class="sub-section"><div class="sub-section-header"><div class="sub-section-title">Historique</div></div><div class="sub-section-body"><div id="patient-history" class="history-card-list history-card-list--compact"></div></div></section>
+      </div>
+      <section class="sub-section"><div class="sub-section-header"><div class="sub-section-title">Derniers resultats cliniques</div><span class="chip" id="patient-latest-analysis-date">Aucune analyse</span></div><div class="sub-section-body" id="patient-latest-bio-results"></div></section>
+      <section class="sub-section"><div class="sub-section-header"><div class="sub-section-title">Resume IA</div><span class="chip chip--rose" id="patient-ai-score-chip">Score : -</span></div><div class="ai-result-layout"><div class="ai-gauge-wrap"><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="54" fill="none" stroke="var(--cream)" stroke-width="10"/><circle id="patient-ai-score-ring" cx="65" cy="65" r="54" fill="none" stroke="var(--rose)" stroke-width="10" stroke-dasharray="339.3" stroke-dashoffset="339.3" stroke-linecap="round" transform="rotate(-90 65 65)"/></svg><div class="gauge-overlay"><div class="gauge-score" id="patient-ai-score-value">-</div><div class="gauge-label">Probabilite SOPK</div></div></div><div class="factors-list" id="patient-ai-factors"></div></div></section>
+    </main>
+  </div>
+
+  <div id="page-import" class="page">
+  <nav class="nav simple-nav"></nav>
+  <main class="main-content fade-in">
+    <a class="back-link" onclick="navigate('patient')">Retour au dossier patient</a>
+    <header class="page-header">
+      <div><h1 class="page-title">Analyse patiente</h1>
+      <p class="page-subtitle">Patiente cible : <strong id="analysis-patient-name">Patiente</strong></p></div>
+    </header>
+    <form id="clinical-analysis-form" onsubmit="launchAI(event)">
+      <div class="clinical-form-shell">
+
+        <section class="clinical-group">
+          <div class="clinical-group-head"><h3>Hormonaux</h3><p>Bilan hormonal valide par le medecin.</p></div>
+          <div class="clinical-grid">
+            <div class="form-group"><label class="form-label">AMH <span>ng/mL</span></label><input class="form-input clinical-required" id="manual-amh" type="number" step="0.01" min="0" required></div>
+            <div class="form-group"><label class="form-label">FSH <span>mIU/mL</span></label><input class="form-input clinical-required" id="manual-fsh" type="number" step="0.01" min="0" required></div>
+            <div class="form-group"><label class="form-label">LH <span>mIU/mL</span></label><input class="form-input clinical-required" id="manual-lh" type="number" step="0.01" min="0" required></div>
+            <div class="form-group clinical-formula"><label class="form-label">FSH/LH <span>calcule</span></label><input class="form-input input-readonly" id="manual-fsh-lh" type="text" readonly><span class="chip" id="manual-fsh-lh-badge">En attente</span></div>
+            <div class="form-group clinical-formula"><label class="form-label">Ratio LH/FSH <span>calcule</span></label><input class="form-input input-readonly" id="manual-lh-fsh-ratio" type="text" readonly><span class="chip" id="manual-lh-fsh-badge">En attente</span></div>
+            <div class="form-group"><label class="form-label">Prolactine PRL <span>ng/mL</span></label><input class="form-input clinical-required" id="manual-prolactin" type="number" step="0.01" min="0" required></div>
+          </div>
+        </section>
+
+        <section class="clinical-group">
+          <div class="clinical-group-head"><h3>Echographiques</h3><p>Evaluation folliculaire ovarienne.</p></div>
+          <div class="clinical-grid">
+            <div class="form-group"><label class="form-label">Follicules gauche <span>nombre</span></label><input class="form-input clinical-required" id="manual-follicle-left" type="number" step="1" min="0" required></div>
+            <div class="form-group"><label class="form-label">Follicules droit <span>nombre</span></label><input class="form-input clinical-required" id="manual-follicle-right" type="number" step="1" min="0" required></div>
+            <div class="form-group clinical-formula"><label class="form-label">Total follicules <span>calcule</span></label><input class="form-input input-readonly" id="manual-follicle-total" type="text" readonly><span class="chip" id="manual-follicle-badge">En attente</span></div>
+          </div>
+        </section>
+
+        <section class="clinical-group">
+          <div class="clinical-group-head"><h3>Symptomes</h3><p>Signes d'hyperandrogenie clinique.</p></div>
+          <div class="clinical-grid">
+            <div class="form-group"><label class="form-label">Prise de poids</label><select class="form-select clinical-required" id="manual-weight-gain" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+            <div class="form-group"><label class="form-label">Pilosite excessive</label><select class="form-select clinical-required" id="manual-hair-growth" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+            <div class="form-group"><label class="form-label">Assombrissement peau</label><select class="form-select clinical-required" id="manual-skin-darkening" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+            <div class="form-group"><label class="form-label">Acne / Pimples</label><select class="form-select clinical-required" id="manual-pimples" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+            <div class="form-group"><label class="form-label">Perte de cheveux</label><select class="form-select clinical-required" id="manual-hair-loss" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+          </div>
+        </section>
+
+        <section class="clinical-group">
+          <div class="clinical-group-head"><h3>Gynecologique & Metabolique</h3><p>Cycle menstruel et glycemie.</p></div>
+          <div class="clinical-grid">
+            <div class="form-group"><label class="form-label">Cycle irregulier</label><select class="form-select clinical-required" id="manual-cycle" required><option value="">Selectionner</option><option value="1">Oui</option><option value="0">Non</option></select></div>
+            <div class="form-group"><label class="form-label">Glycemie RBS <span>mg/dL</span></label><input class="form-input clinical-required" id="manual-rbs" type="number" step="0.01" min="0" required></div>
+          </div>
+        </section>
+
+        <section class="clinical-group">
+          <div class="clinical-group-head"><h3>Imagerie</h3><p>Commentaire medical libre.</p></div>
+          <div class="clinical-grid clinical-grid--imaging">
+            <label class="analysis-toggle"><input id="manual-ultrasound-available" type="checkbox"><span>Echographie ovarienne disponible</span></label>
+            <div class="form-group clinical-grid-span"><label class="form-label">Commentaire medical</label><textarea class="form-textarea" id="manual-medical-comment" rows="5"></textarea></div>
+          </div>
+        </section>
+
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" onclick="navigate('patient')">Annuler</button>
+        <button type="button" class="btn btn-outline" onclick="downloadMedicalReport()">Importer PDF</button>
+        <button type="submit" class="btn btn-teal">Analyser la patiente</button>
+      </div>
+    </form>
+  </main>
+</div>
+
+  <div id="page-results" class="page">
+  <nav class="nav simple-nav"></nav>
+  <main class="main-content fade-in">
+    <a class="back-link" onclick="navigate('patient')">Retour au dossier patient</a>
+    <header class="page-header">
+      <div><h1 class="page-title">Rapport d'analyse IA</h1><p class="page-subtitle" id="results-subtitle">Resultat SOPK</p></div>
+      <div class="page-header-actions"><button class="btn btn-outline btn-sm" onclick="downloadMedicalReport()">Telecharger PDF</button></div>
+    </header>
+
+    <!-- HEADER FIXE — toujours visible -->
+    <section class="sub-section results-summary-fixed">
+      <div class="result-score-block">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="66" fill="none" stroke="var(--cream)" stroke-width="12"/>
+          <circle id="result-score-ring" cx="80" cy="80" r="66" fill="none" stroke="var(--rose)" stroke-width="12" stroke-dasharray="414.7" stroke-dashoffset="414.7" stroke-linecap="round" transform="rotate(-90 80 80)"/>
+        </svg>
+        <div class="result-score-text">
+          <div class="result-score-value" id="result-score-value">-</div>
+          <div class="result-score-label">Probabilite SOPK</div>
+          <div class="result-score-badge"><span class="risk-badge risk-pending risk-badge--lg" id="result-risk-badge">En attente</span></div>
+        </div>
+      </div>
+      <div class="sub-section-body">
+        <div class="info-row"><span class="info-key">Modele</span><span class="info-val" id="result-model">-</span></div>
+        <div class="info-row"><span class="info-key">Confiance</span><span class="info-val" id="result-confidence">-</span></div>
+        <div class="info-row"><span class="info-key">Variables analysees</span><span class="info-val" id="result-variables">-</span></div>
+        <div class="info-row"><span class="info-key">Date</span><span class="info-val" id="result-date">-</span></div>
+      </div>
+    </section>
+
+    <!-- ONGLETS -->
+    <div class="tabs-bar results-tabs-bar">
+      <button class="tab-pill active" onclick="switchResultsTab('clinical', this)">Variables cliniques</button>
+      <button class="tab-pill" onclick="switchResultsTab('xai', this)">Explication IA</button>
+      <button class="tab-pill" onclick="switchResultsTab('recommandations', this)">Recommandations</button>
+    </div>
+
+    <!-- Onglet 1 : Variables cliniques -->
+    <div id="results-tab-clinical" class="results-tab-pane active">
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Analyse hormonale</span><span class="accordion-arrow">▼</span>
+          </button>
+          <div class="accordion-body open">
+            <div class="sub-section-body" id="result-clinical-hormonal"></div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Analyse metabolique</span><span class="accordion-arrow">▼</span>
+          </button>
+          <div class="accordion-body open">
+            <div class="sub-section-body" id="result-clinical-metabolic"></div>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">
+            <span>Fertilite / Imagerie</span><span class="accordion-arrow">▼</span>
+          </button>
+          <div class="accordion-body open">
+            <div class="sub-section-body" id="result-clinical-fertility"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onglet 2 : Explication IA -->
+    <div id="results-tab-xai" class="results-tab-pane" style="display:none;">
+      <section class="sub-section">
+        <div class="sub-section-header">
+          <div class="sub-section-title">Explication IA SHAP</div>
+          <span class="chip chip--teal">KernelExplainer</span>
+        </div>
+        <div class="factors-body" id="result-factors-body"></div>
+      </section>
+    </div>
+
+    <!-- Onglet 3 : Recommandations -->
+    <div id="results-tab-recommandations" class="results-tab-pane" style="display:none;">
+      <section class="sub-section">
+        <div class="sub-section-header"><div class="sub-section-title">Recommandations cliniques</div></div>
+        <div class="recommendations" id="result-recommendations-body"></div>
+      </section>
+      <section class="sub-section">
+        <div class="sub-section-header">
+          <div class="sub-section-title">Plan personnalise</div>
+          <span class="chip chip--teal">Recommendation Service</span>
+        </div>
+        <div class="recommendations" id="result-treatment-body"></div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+  <div id="page-doctor-profile" class="page">
+    <nav class="nav simple-nav"></nav>
+    <main class="main-content fade-in">
+      <a class="back-link" onclick="navigate('dashboard')">Retour au tableau de bord</a>
+      <header class="page-header"><div><h1 class="page-title">Profil medecin</h1><p class="page-subtitle">Informations professionnelles et historique des analyses.</p></div></header>
+      <div class="content-grid">
+        <section class="section-card"><div class="section-header"><h2 class="section-title">Informations</h2></div><div class="section-card-body">
+          <div class="profile-hero"><div class="doctor-avatar doctor-avatar--lg">DR</div><div><div class="patient-hero-name" id="doctor-profile-name">Docteur</div><div class="page-subtitle"><span id="doctor-profile-email">-</span> - <span id="doctor-profile-specialty">-</span></div><div class="page-subtitle">Identifiant : <span id="doctor-profile-username">-</span></div></div></div>
+          <form onsubmit="saveDoctorProfile(event)">
+            <div class="form-grid-2"><div class="form-group"><label class="form-label">Prenom</label><input class="form-input" id="profile-first-name"></div><div class="form-group"><label class="form-label">Nom</label><input class="form-input" id="profile-last-name"></div></div>
+            <div class="form-grid-2"><div class="form-group"><label class="form-label">Nom utilisateur</label><input class="form-input" id="profile-username"></div><div class="form-group"><label class="form-label">Email</label><input class="form-input" id="profile-email" type="email"></div></div>
+            <div class="form-grid-2"><div class="form-group"><label class="form-label">Specialite</label><input class="form-input" id="profile-specialty"></div><div class="form-group"><label class="form-label">Clinique</label><input class="form-input" id="profile-clinic"></div></div>
+            <div id="doctor-profile-status" class="inline-status"></div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Modifier profil</button><button class="btn btn-outline btn-danger-soft" type="button" onclick="deleteDoctorProfile()">Supprimer profil</button></div>
+          </form>
+        </div></section>
+        <section class="section-card"><div class="section-header"><h2 class="section-title">Historique des analyses</h2></div><div class="section-card-body"><div id="doctor-history-list" class="history-card-list history-card-list--compact"></div></div></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="modal-ai"><div class="modal modal--centered"><div class="ai-loader"><div class="ai-spinner"></div><div class="ai-loader-text"><strong>Analyse IA en cours...</strong><br>Traitement du bilan clinique avec le modele PKL</div><div id="ai-progress-text" class="ai-progress-text">Preparation des variables...</div></div></div></div>
+  <div class="notif" id="notif"><span id="notif-msg">Action realisee</span></div>
+
+  <script src="ui-components.js"></script>
+  <script src="app.js"></script>
+  <script>
+function switchResultsTab(tab, btn) {
+  document.querySelectorAll('.results-tab-pane').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.results-tabs-bar .tab-pill').forEach(b => b.classList.remove('active'));
+  document.getElementById('results-tab-' + tab).style.display = 'block';
+  btn.classList.add('active');
+}
+function toggleAccordion(btn) {
+  const body = btn.nextElementSibling;
+  body.classList.toggle('open');
+  body.style.display = body.classList.contains('open') ? 'block' : 'none';
+  btn.querySelector('.accordion-arrow').textContent = body.classList.contains('open') ? '▼' : '▶';
+}
+</script>
+</body>
+</html>
